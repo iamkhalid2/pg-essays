@@ -1,102 +1,61 @@
 # Paul Graham's essays, as a book
 
-A program that reads every essay on [paulgraham.com](https://paulgraham.com/articles.html)
-and typesets them as an **EPUB** and a **PDF**. A GitHub Actions job checks the site every
-day and publishes a new release whenever an essay is added or revised.
+I've been reading Paul Graham's essays for years, mostly in a browser tab, mostly a few
+paragraphs at a time between other things. I wanted them somewhere I could actually sit
+down with: on my e-reader, on a long flight, in one place.
 
-**Download:** the latest files are always at
+So I made this for myself. It gathers every essay from
+[paulgraham.com](https://paulgraham.com/articles.html) into a single book, as an EPUB and
+as a PDF, and it quietly rebuilds itself whenever he publishes something new. I'm leaving
+it public in case it's useful to anyone else.
 
-- `releases/latest/download/paul-graham-essays.epub`
-- `releases/latest/download/paul-graham-essays.pdf`
+## Get the book
 
-under this repository's Releases page.
+- [Download the EPUB](../../releases/latest/download/paul-graham-essays.epub) for a Kindle, Kobo, phone or tablet
+- [Download the PDF](../../releases/latest/download/paul-graham-essays.pdf) for a laptop, or if you like the look of a printed page
 
-> Unofficial compilation, made for personal reading. All essays are © Paul Graham and are
-> free to read on his site; this project is not produced or endorsed by him. If you are the
-> author and would like the releases removed, open an issue and they will be taken down.
+Those two links always give you the newest edition. Older ones are on the
+[Releases](../../releases) page.
 
-## What you get
+## What's inside
 
-- Every essay, oldest first, with its date and a link back to the original.
-- Real paragraphs, headings, block quotes and code listings rebuilt from the site's
-  1990s-style markup.
-- Notes linked in both directions: tap a note number to read it, tap the arrow to return.
-- Two tables of contents: by year, and **by theme** (see below).
-- EPUB: valid EPUB 3 (checked with `epubcheck` on every build), using your reader's own
-  fonts and settings.
-- PDF: 6 × 9 in pages set in EB Garamond with running heads, page numbers, hyphenation,
-  a bookmarked outline and clickable contents.
+All of the essays, each with its date and a link back to the original.
 
-## Themes
+The first index groups them by theme, because that's how I tend to go looking for one:
 
-Each essay is assigned one theme by a classifier built into the program
-([`pgbook/categorise.py`](pgbook/categorise.py)):
+- **Programming & Technology**: the early Lisp and hacker essays, and what came after
+- **Startups**: ideas, cofounders, users, growth
+- **Investors & Fundraising**: raising money and how investors think
+- **Work & Life**: ambition, what to work on, school, kids
+- **Ideas & Writing**: thinking clearly, writing well, unpopular opinions
+- **Society & Economy**: wealth, inequality, cities, institutions
 
-| Theme | Covers |
-| --- | --- |
-| Programming & Technology | Languages, hackers, software and how it gets built |
-| Startups | Starting a company: ideas, cofounders, users and growth |
-| Investors & Fundraising | Raising money and how investors think |
-| Work & Life | Ambition, what to work on, school, family and how to live |
-| Ideas & Writing | Thinking clearly, writing, taste and unfashionable opinions |
-| Society & Economy | Wealth, inequality, cities, institutions and public questions |
+A second index lists everything by year, if you'd rather read it the way it was written.
 
-The classifier scores an essay against a weighted vocabulary for each theme and picks the
-highest. It is deterministic and needs no API key, so a new essay is filed automatically by
-the daily job. Where it gets one wrong, add a line to [`categories.json`](categories.json)
-(`"slug": "theme-id"`); that file always wins.
+His notes are linked both ways, so you can jump to one and come straight back to where
+you were.
 
-## How the automation works
+The themes are my own sorting, and some essays could sit in two or three of them. If you
+think one is in the wrong place, tell me.
 
-[`.github/workflows/build.yml`](.github/workflows/build.yml) runs daily:
+## A note on whose work this is
 
-1. **Check.** It fetches the index page (one request) and compares the list of essays with
-   [`manifest.json`](manifest.json), the record of the last release. Nothing new: it stops.
-2. **Weekly deep check.** On Mondays it re-reads every essay and compares content hashes,
-   so revisions to old essays are caught too.
-3. **Build.** If anything changed it fetches all essays (politely, one at a time), builds
-   both files, and validates them: `epubcheck` must pass, and the PDF outline must list
-   every essay.
-4. **Release.** It publishes a release named after the new essay, with notes listing what
-   was added or revised, then commits the updated manifest.
+The essays are Paul Graham's, not mine. They're free to read on his site, and this is just
+a more comfortable way for me to read them. It's unofficial and he has nothing to do with
+it. If he, or anyone on his behalf, would prefer this didn't exist, open an issue and I'll
+take the downloads down.
 
-The manifest stores titles and hashes only; the essays themselves are never committed.
-A change to the code also triggers a rebuild, and the workflow can be run by hand
-(Actions → Build and release → Run workflow) in `check`, `full` or `force` mode.
+## If you want to tinker
 
-## Running it yourself
-
-Requires [uv](https://docs.astral.sh/uv/) and the Pango text library.
-
-```bash
-# macOS
-brew install pango epubcheck
-export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib
-
-# Debian / Ubuntu
-sudo apt-get install libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 epubcheck
-```
+The code that builds the book is all here and you're welcome to it (MIT licence). With
+[uv](https://docs.astral.sh/uv/) installed:
 
 ```bash
 uv sync
-uv run pgbook build --cache .cache/http     # writes dist/paul-graham-essays.{epub,pdf}
-uv run pgbook build --limit 10              # quick test with the 10 newest essays
-uv run pytest                               # tests use synthetic pages, no network
 ```
 
-## Layout
+```bash
+uv run pgbook build
+```
 
-| File | Purpose |
-| --- | --- |
-| `pgbook/fetch.py` | Index parsing and rate-limited, retrying, cacheable requests |
-| `pgbook/parse.py` | Turns one essay page into clean XHTML with dates and linked notes |
-| `pgbook/categorise.py` | Theme classifier |
-| `pgbook/book.py` | Ordering, images, shared markup, typographic quotes |
-| `pgbook/epub.py`, `pgbook/pdf.py` | The two output formats and the cover |
-| `pgbook/manifest.py` | Change detection and release notes |
-| `pgbook/assets/` | Stylesheets and fonts (EB Garamond, JetBrains Mono; SIL Open Font License) |
-
-## Licence
-
-The code is MIT licensed (see [LICENSE](LICENSE)). The bundled fonts are under the SIL Open
-Font License. The essays belong to their author and are not covered by this licence.
+You'll also need the Pango library (`brew install pango` on a Mac).

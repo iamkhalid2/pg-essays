@@ -170,8 +170,9 @@ def test_epub_archive_layout(tmp_path):
         assert names[0] == "mimetype"
         assert archive.getinfo("mimetype").compress_type == zipfile.ZIP_STORED
         assert archive.read("mimetype") == b"application/epub+zip"
-        assert {"OEBPS/text/old.xhtml", "OEBPS/text/testing.xhtml", "OEBPS/text/themes.xhtml"} <= set(names)
+        assert {"OEBPS/text/old.xhtml", "OEBPS/text/testing.xhtml", "OEBPS/text/themes.xhtml", "OEBPS/text/years.xhtml"} <= set(names)
         opf = archive.read("OEBPS/content.opf").decode()
+        assert opf.index('idref="themes"') < opf.index('idref="years"') < opf.index('idref="ch-old"')
         assert opf.index('idref="ch-old"') < opf.index('idref="ch-testing"')
         from xml.dom import minidom
 

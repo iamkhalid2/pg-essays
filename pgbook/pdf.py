@@ -91,16 +91,6 @@ def book_html(book: Book) -> str:
     )
     parts.append(f'<section class="front colophon">{colophon_html(book)}</section>')
 
-    toc = ['<section class="toc" id="contents"><h1>Contents</h1>']
-    for year, essays in book.by_year():
-        toc.append(f"<h2>{escape(year)}</h2><ol>")
-        toc.extend(
-            f'<li><a href="#{e.anchor}">{escape(e.title, quote=False)}</a></li>' for e in essays
-        )
-        toc.append("</ol>")
-    toc.append("</section>")
-    parts.append("".join(toc))
-
     themed = book.by_theme()
     if themed:
         toc = ['<section class="toc" id="themes"><h1>Essays by Theme</h1>']
@@ -115,6 +105,16 @@ def book_html(book: Book) -> str:
             toc.append("</ol>")
         toc.append("</section>")
         parts.append("".join(toc))
+
+    toc = ['<section class="toc" id="years"><h1>Essays by Year</h1>']
+    for year, essays in book.by_year():
+        toc.append(f"<h2>{escape(year)}</h2><ol>")
+        toc.extend(
+            f'<li><a href="#{e.anchor}">{escape(e.title, quote=False)}</a></li>' for e in essays
+        )
+        toc.append("</ol>")
+    toc.append("</section>")
+    parts.append("".join(toc))
 
     for year, essays in book.by_year():
         for position, essay in enumerate(essays):
