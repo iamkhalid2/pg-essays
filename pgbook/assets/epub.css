@@ -1,0 +1,60 @@
+/* Reading-system friendly: no embedded fonts, so the reader's own choice of
+   typeface, size and theme is respected. */
+@namespace epub "http://www.idpf.org/2007/ops";
+
+html { font-size: 100%; }
+body { margin: 0 5%; line-height: 1.5; text-align: justify; hyphens: auto; -webkit-hyphens: auto; -epub-hyphens: auto; widows: 2; orphans: 2; }
+
+h1, h2, .dateline, .source, nav, .front { text-align: left; hyphens: none; -webkit-hyphens: none; -epub-hyphens: none; }
+
+section.essay > header { margin: 3em 0 2.5em; text-align: center; }
+h1 { font-size: 1.7em; font-weight: normal; line-height: 1.2; margin: 0 0 0.5em; text-align: center; page-break-after: avoid; }
+.dateline { margin: 0; font-size: 0.85em; font-style: italic; text-align: center; text-indent: 0; }
+.dateline .theme { font-style: normal; font-variant: small-caps; letter-spacing: 0.04em; }
+.yearmark { display: none; }
+
+p { margin: 0; text-indent: 1.4em; }
+.body > p:first-child, h2 + p, blockquote + p, pre + p, ul + p, ol + p, table + p, hr + p, li > p:first-child, blockquote > p:first-child { text-indent: 0; }
+.body > p:first-child::first-line { font-variant: small-caps; letter-spacing: 0.03em; }
+
+h2 { font-size: 1.05em; font-weight: bold; margin: 1.8em 0 0.6em; page-break-after: avoid; }
+blockquote { margin: 1em 1.4em; font-size: 0.95em; }
+blockquote p + p { text-indent: 1.4em; }
+ul, ol { margin: 0.8em 0 0.8em 1.4em; padding: 0; }
+li { margin: 0.25em 0; }
+pre { margin: 1em 0; font-size: 0.78em; line-height: 1.35; text-align: left; white-space: pre-wrap; hyphens: none; -webkit-hyphens: none; }
+code { font-family: monospace; font-size: 0.9em; hyphens: none; -webkit-hyphens: none; }
+pre code { font-size: 1em; }
+hr { border: 0; margin: 1.5em 0; text-align: center; }
+hr::after { content: "* * *"; }
+img { max-width: 100%; height: auto; }
+table { margin: 1em auto; border-collapse: collapse; font-size: 0.9em; text-align: left; }
+td, th { padding: 0.15em 0.7em; vertical-align: top; }
+a { color: inherit; text-decoration: underline; text-decoration-color: #999; }
+
+sup.noteref { font-size: 0.7em; line-height: 0; vertical-align: super; }
+sup.noteref a { text-decoration: none; padding: 0 0.1em; }
+section.notes { margin-top: 2.5em; font-size: 0.88em; }
+section.notes h2 { font-size: 1em; font-variant: small-caps; letter-spacing: 0.08em; font-weight: normal; text-align: center; }
+section.notes ol { margin-left: 1.6em; }
+section.notes li { margin: 0.6em 0; }
+section.notes p { text-indent: 0; }
+section.notes p + p { text-indent: 1.4em; }
+a.backlink { text-decoration: none; }
+.source { margin-top: 2.5em; font-size: 0.8em; text-indent: 0; text-align: center; }
+
+/* Front matter */
+body.cover { margin: 0; padding: 0; text-align: center; }
+body.cover img { height: 100%; max-height: 100vh; max-width: 100%; }
+.front { text-align: center; }
+.front h1 { margin-top: 25%; font-size: 2.6em; letter-spacing: 0.12em; text-transform: uppercase; }
+.front .author { font-size: 1.3em; margin: 0.4em 0 2em; text-indent: 0; text-align: center; }
+.front p { text-indent: 0; text-align: center; margin: 0.6em 0; }
+.front .small { font-size: 0.85em; }
+nav h1, .themes h1 { margin: 2em 0 1em; font-size: 1.5em; }
+nav ol, .themes ol { list-style: none; margin: 0; padding: 0; }
+nav > ol > li, .themes section { margin: 1.2em 0; }
+nav > ol > li > span, .themes h2 { font-weight: bold; font-size: 1em; margin: 0 0 0.3em; }
+nav ol ol li, .themes li { margin: 0.3em 0 0.3em 1em; text-indent: 0; }
+nav a, .themes a { text-decoration: none; }
+.themes .blurb { font-style: italic; font-size: 0.9em; text-indent: 0; margin: 0 0 0.4em; }

@@ -1,0 +1,22 @@
+{
+  "_comment": "Manual corrections to the automatic theme classifier: essay slug -> theme id. Valid ids: programming, startups, investing, life, ideas, society.",
+  "fp": "ideas",
+  "bias": "ideas",
+  "segway": "ideas",
+  "top": "life",
+  "worked": "life",
+  "selfindulgence": "life",
+  "persistence": "life",
+  "do": "life",
+  "twitter": "programming",
+  "convergence": "programming",
+  "maybe": "society",
+  "bubble": "society",
+  "prop62": "society",
+  "real": "society",
+  "nft": "society",
+  "pow": "society",
+  "brandage": "society",
+  "startuphubs": "startups",
+  "ronco": "startups"
+}

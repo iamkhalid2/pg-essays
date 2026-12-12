@@ -1,0 +1,118 @@
+name: Build and release
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # every day at 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "check = release only if something changed; full = re-read every essay; force = always release"
+        type: choice
+        options: [check, full, force]
+        default: check
+  push:
+    branches: [main]
+    paths:
+      - "pgbook/**"
+      - "categories.json"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: write # commit the manifest and publish releases
+  actions: write # keep the schedule enabled
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install system libraries
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 epubcheck
+
+      - name: Install
+        run: uv sync --frozen
+
+      - name: Test
+        run: uv run pytest -q
+
+      - name: Check for new essays and build
+        id: update
+        env:
+          EVENT: ${{ github.event_name }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          flags=""
+          # A code change always rebuilds. Mondays re-read every essay to catch
+          # revisions; other days only look at the index (one request).
+          if [ "$EVENT" = "push" ] || [ "$MODE" = "force" ]; then flags="--force"
+          elif [ "$MODE" = "full" ] || [ "$(date -u +%u)" = "1" ]; then flags="--full"
+          fi
+          uv run pgbook update --manifest manifest.json --out dist $flags
+
+      - name: Validate the EPUB
+        if: steps.update.outputs.changed == 'true'
+        run: epubcheck dist/paul-graham-essays.epub
+
+      - name: Validate the PDF
+        if: steps.update.outputs.changed == 'true'
+        env:
+          ESSAYS: ${{ steps.update.outputs.essay_count }}
+        run: |
+          uv run python - <<'EOF'
+          import os
+          from pypdf import PdfReader
+          reader = PdfReader("dist/paul-graham-essays.pdf")
+          essays = int(os.environ["ESSAYS"])
+          pages = len(reader.pages)
+          outline = sum(len(group) for group in reader.outline if isinstance(group, list))
+          print(f"{pages} pages, {outline} essays in the outline, {essays} expected")
+          assert pages > essays, "PDF is implausibly short"
+          assert outline == essays, "PDF outline does not list every essay"
+          EOF
+
+      - name: Publish the release
+        if: steps.update.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.update.outputs.title }}
+          DATE: ${{ steps.update.outputs.date }}
+        run: |
+          tag="v${DATE//-/.}"
+          if gh release view "$tag" >/dev/null 2>&1; then tag="$tag-$(date -u +%H%M)"; fi
+          gh release create "$tag" \
+            dist/paul-graham-essays.epub dist/paul-graham-essays.pdf \
+            --title "$TITLE" --notes-file dist/release-notes.md --target "$GITHUB_SHA" --latest
+
+      - name: Record what was released
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record release of $(date -u +%F)"
+            git pull --rebase --quiet
+            git push
+          fi
+
+      - name: Keep the schedule alive
+        # GitHub pauses scheduled workflows after 60 days without repository
+        # activity; re-enabling the workflow resets that clock.
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/build.yml/enable"

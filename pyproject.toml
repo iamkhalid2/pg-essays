@@ -1,0 +1,32 @@
+[project]
+name = "pgbook"
+version = "1.0.0"
+description = "Builds an EPUB and a PDF of Paul Graham's essays, and rebuilds them when a new essay appears."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "httpx>=0.27",
+    "beautifulsoup4>=4.12",
+    "lxml>=5.2",
+    "weasyprint>=63",
+    "pypdfium2>=4.30",
+    "pillow>=10",
+    "pypdf>=4",
+]
+
+[project.scripts]
+pgbook = "pgbook.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["pgbook"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
